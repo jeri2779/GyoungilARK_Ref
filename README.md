@@ -1,202 +1,177 @@
-# 파이오니아 오브 펠루시아
+<div align="center">
 
-<p align="center">
-  <img src="Docs/Images/타이틀_화면.png" width="720" alt="파이오니아 오브 펠루시아 타이틀 화면">
-</p>
+# 파이오니아 오브 펠루시아 (Pioneer of Felucia)
 
-> 낮에 배치하고 밤에 방어합니다.
+**낮에는 마을을 키워 영웅을 배치하고, 밤에는 몰려오는 웨이브를 막아내는 타일맵 타워 디펜스 게임**
+
+![Unity](https://img.shields.io/badge/Unity-6000.3.15f1-black?logo=unity)
+![Platform](https://img.shields.io/badge/Platform-PC-0078D6?logo=windows&logoColor=white)
+![Render](https://img.shields.io/badge/Render-URP-blue)
+![Genre](https://img.shields.io/badge/Genre-Tower%20Defense-orange)
+
+<img src="Docs/Images/타이틀_화면.png" width="760" alt="파이오니아 오브 펠루시아 타이틀 화면">
+
+</div>
+
+---
+
+## 프로젝트 정보
+
+| 항목 | 내용 |
+| --- | --- |
+| 장르 · 플랫폼 | 타일맵 타워 디펜스 · PC (Windows) |
+| 제작 형태 | 4인 팀 프로젝트 |
+| 담당 영역 | 맵 시스템 · 세이브 / 로드 |
+| 개발 기간 | 2026.07.08 – 2026.09.04 |
+| 개발 환경 | Unity `6000.3.15f1` |
 
 ---
 
 ## 게임 소개
 
-| 항목        | 내용                                                  |
-| ----------- | ----------------------------------------------------- |
-| 장르        | 타워 디펜스                                           |
-| 핵심 플레이 | 웨이브 방어 · Day가 오를수록 적 강화 · 배치·자원 관리 |
-| 진행        | 생존하면 다음 낮으로 반복                             |
+**파이오니아 오브 펠루시아**는 낮과 밤의 순환 속에서 **마을 생산 경영**과 **타일 기반 디펜스**를 함께 풀어나가는 PC 타워 디펜스 게임입니다.
+
+낮에는 생산 건물을 짓고 시민을 투입해 자원 기반을 다지며, 영웅을 생성·합성·업그레이드해 방어선을 구축합니다.  
+밤이 되면 경로를 따라 몰려오는 적 웨이브를 배치된 영웅과 플레이어 스킬로 막아내야 합니다.
+
+한정된 자원을 **다음 날을 위한 생산 확장**에 투자할지, **당장 오늘 밤을 버틸 영웅과 강화**에 쓸지 매 낮마다 선택해야 합니다.  
+Day가 오를수록 적은 강해지고 새로운 구역과 환경 기믹이 열리며, 지형과 기믹에 맞춰 방어선을 재구성해 본진을 지켜내는 것이 핵심입니다.
 
 ---
 
-## 프로젝트 소개
-
-| 항목      | 내용                    |
-| --------- | ----------------------- |
-| 제작 형태 | 4인 팀 프로젝트         |
-| 담당      | 맵 시스템 · 세이브/로드 |
-| 기간      | 2026.07.08 – 09.04      |
-
----
-
-## 기술 스택
-
-| 항목        | 내용       |
-| ----------- | ---------- |
-| 엔진        | Unity 6.3  |
-| 구현 언어   | C#         |
-| 의존성 주입 | VContainer |
-| 비동기 처리 | UniTask    |
-
----
-
-## 게임 플로우
+## 핵심 루프
 
 ```mermaid
 flowchart LR
-    Day["낮 · 준비<br/>배치 · 자원 관리"] --> Night["밤 · 방어<br/>웨이브 방어"]
-    Night -->|생존하면 다음 낮으로 반복| Day
+    Day["☀️ 낮 · 준비<br/>건설 · 시민 투입<br/>영웅 생성 · 합성 · 배치<br/>바람 방향 확인"] --> Night["🌙 밤 · 방어<br/>적 웨이브 방어<br/>환경 기믹 발동<br/>플레이어 스킬 활용"]
+    Night -->|생존 · 자원 정산| Day
+    Night -->|본진 체력 0| Over["💀 게임 오버"]
+
+    style Over fill:#6b2222,stroke:#4a1717,color:#fff
 ```
+
+---
+
+## 플레이 흐름
+
+### ☀️ 낮 · 준비 페이즈
+
+#### 1. 건설과 자원 생산
+
+자원을 생산하는 **6종의 건물**을 짓고 업그레이드할 수 있습니다.  
+식량으로 시민을 생성해 건물에 투입하면, 투입된 인원에 비례해 밤이 끝날 때마다 자원이 정산됩니다.
+
+| 건물 | 역할 |
+| --- | --- |
+| 제재소 | 목재 생산 |
+| 채석장 | 돌 생산 |
+| 제철소 | 철 생산 |
+| 광산 | 금 생산 |
+| 농장 | 식량 생산 |
+| 주택 | 최대 인구 수 증가 |
+
+<table>
+  <tr>
+    <th>건설 화면</th>
+    <th>생산 시설 · 시민 배치</th>
+  </tr>
+  <tr>
+    <td><img src="Docs/Images/건설화면.png" width="400" alt="건설 화면"></td>
+    <td><img src="Docs/Images/생산시설.png" width="400" alt="생산 시설 화면"></td>
+  </tr>
+</table>
+
+#### 2. 영웅 생성 · 합성 · 배치
+
+자원으로 **1~4티어, 총 29종의 영웅**을 생성해 타일 그리드에 배치합니다.
+
+- **3인 합성** — 같은 영웅 3명을 모으면 다음 티어의 랜덤 영웅으로 합성할 수 있습니다.
+- **저지(블로킹)** — 근접 영웅은 배치된 타일에서 자신의 저지수만큼 적의 진입을 막아내며, 저지수를 초과한 적은 통과합니다.
+
+<table>
+  <tr>
+    <th>영웅 생성</th>
+    <th>영웅 로스터 · 배치 관리</th>
+  </tr>
+  <tr>
+    <td><img src="Docs/Images/영웅_생성.png" width="400" alt="영웅 생성 화면"></td>
+    <td><img src="Docs/Images/영웅_로스터_패널.png" width="400" alt="영웅 로스터 패널"></td>
+  </tr>
+</table>
+
+#### 3. 업그레이드와 도감
+
+자원을 투자해 영웅의 능력치를 강화할 수 있으며, **영웅 도감**과 **적 도감**에서 각 유닛의 정보와 특성을 확인할 수 있습니다.
+
+<p align="center">
+  <img src="Docs/Images/영웅_업그레이드.png" width="540" alt="영웅 업그레이드 화면">
+</p>
+
+<table>
+  <tr>
+    <th>영웅 도감</th>
+    <th>적 도감</th>
+  </tr>
+  <tr>
+    <td><img src="Docs/Images/영웅_도감.png" width="400" alt="영웅 도감"></td>
+    <td><img src="Docs/Images/적_도감.png" width="400" alt="적 도감"></td>
+  </tr>
+</table>
+
+---
+
+### 🌙 밤 · 방어 페이즈
+
+#### 4. 웨이브 방어와 플레이어 스킬
+
+밤이 시작되면 스폰 지점에서 본진까지 경로를 따라 **일반 · 엘리트 · 보스 총 18종의 적**이 진격합니다.
+
+- 적은 **비행 · 수영 · 은신 · 잠복 · 재생 · 광폭화** 등 저마다 다른 특성을 지니며, Day가 오를수록 체력과 공격력이 강화됩니다.
+- 영웅의 자동 전투에 더해, 위기 상황에서는 마나를 소모해 **플레이어 스킬**을 직접 발동할 수 있습니다.
+- 적이 본진에 침투하면 본진 체력이 감소하고, 체력이 0이 되면 게임 오버가 됩니다.
+
+<table>
+  <tr>
+    <th>밤 웨이브 방어</th>
+    <th>플레이어 스킬 발동</th>
+  </tr>
+  <tr>
+    <td><img src="Docs/Images/전투_밤.png" width="400" alt="밤 전투 화면"></td>
+    <td><img src="Docs/Images/전투_밤_플레이어스킬.png" width="400" alt="밤 전투 중 플레이어 스킬"></td>
+  </tr>
+</table>
+
+---
+
+## 구역 확장과 환경 기믹
+
+전장은 **6개 구역**으로 구성되어 있으며, 진행에 따라 안개가 걷히며 새로운 구역이 열립니다.  
+구역별로 고유한 환경 기믹이 밤마다 발동하므로, 낮 동안 지형과 예고를 확인해 영웅 위치를 잡아야 합니다.
+
+| 환경 기믹 | 밤에 발생하는 효과 | 대응 방법 |
+| --- | --- | --- |
+| ❄️ **설원 지대** | 얼음 지대 위의 영웅에게 추위 디버프 적용 | **모닥불** 보호 범위 안에 영웅을 배치해 면역 |
+| 🏜️ **사막 지대** | 모래바람에 노출된 영웅에게 사막 디버프 적용 | 낮에 **화살표로 예고되는 바람 방향**을 확인하고 **고지 · 방풍벽 · 앞선 유닛 뒤**에 배치해 차폐 |
+
+---
+
+## 콘텐츠
+
+| 구분 | 내용 |
+| --- | --- |
+| 영웅 | **29종** (1~4티어 · 동일 영웅 3인 합성) |
+| 적 | **18종** (일반 · 엘리트 · 보스) |
+| 생산 건물 | **6종** (제재소 · 채석장 · 제철소 · 광산 · 농장 · 주택) |
+| 전장 구역 | **6개 구역** (안개 해제 확장) |
+| 환경 기믹 | 설원(모닥불) · 사막(모래바람 · 차폐) |
 
 ---
 
 ## 조작 방법
 
-| 입력                      | 동작             |
-| ------------------------- | ---------------- |
-| 마우스 왼쪽 클릭 · 드래그 | 타일 선택 · 배치 |
-| 마우스 오른쪽 드래그      | 카메라 이동(팬)  |
-| W / A / S / D             | 카메라 수평 이동 |
-| 마우스 휠                 | 카메라 줌        |
-
----
-
-## 인게임 스크린샷
-
-### 낮
-
-<p align="center">
-  <img src="Docs/Images/건설화면.png" width="32%" alt="건설 화면">
-  <img src="Docs/Images/영웅_생성.png" width="32%" alt="영웅 생성 화면">
-  <img src="Docs/Images/영웅_로스터_패널.png" width="32%" alt="영웅 로스터 패널">
-</p>
-
-### 밤
-
-<p align="center">
-  <img src="Docs/Images/전투_밤.png" width="49%" alt="밤 전투 화면">
-  <img src="Docs/Images/전투_밤_플레이어스킬.png" width="49%" alt="밤 전투 중 플레이어 스킬">
-</p>
-
-### 생산
-
-<p align="center">
-  <img src="Docs/Images/생산시설.png" width="60%" alt="생산 시설 화면">
-</p>
-
-### 도감
-
-<p align="center">
-  <img src="Docs/Images/영웅_도감.png" width="49%" alt="영웅 도감">
-  <img src="Docs/Images/적_도감.png" width="49%" alt="적 도감">
-</p>
-
-### 업그레이드
-
-<p align="center">
-  <img src="Docs/Images/영웅_업그레이드.png" width="60%" alt="영웅 업그레이드 화면">
-</p>
-
----
-
-## 담당 영역 — 맵 시스템
-
-### 타일 보드 구성
-
-- `Tile` = 좌표(Col/Row) · 점유자(Occupant/Enemies) · 이웃(NeighborTiles 최대 4)을 보유합니다.
-- `TileState` = 상태 4축(지형/통행/기믹/점유)을 보유합니다.
-- `Map`은 모듈 Grid 하위 타일들을 `_cells : Dictionary<좌표, Tile>`에 등록합니다. 한 칸에 여러 타일이 겹치면 높은 타일이 대표가 됩니다.
-- 저지 판정에서 `Map`은 적→Tile을 찾는 것까지만 담당합니다. 실제 판정 계산은 `BlockCalc.IsBlocked`가 수행합니다.
-
-### 맵 ↔ 유닛
-
-```mermaid
-flowchart TD
-    Tile["Tile<br/>OccupantObject/Hero · Enemies List"]
-    Tile --> Hero["Hero<br/>GetTiles(Board,origin,Range) → tile.Enemies 읽기"]
-    Tile --> Enemy["Enemy<br/>Board.MoveEnemy(go,pos) → tile.AddEnemy 쓰기"]
-```
-
-- 타일은 유닛 간 상호작용의 경유 지점입니다.
-- 적이 위치를 보고하면 보드가 타일에 등록합니다.
-- 영웅은 사거리 내 타일에 적 진입을 체크합니다.
-- 근접 영웅이 위치한 타일은 영웅의 저지수만큼 적을 저지합니다.
-- 저지수를 초과하면 적은 그 영웅을 통과합니다.
-
-### 커서 ↔ 타일 판정
-
-타일이 이미 자기 위 유닛을 알고 있습니다.
-
-```csharp
-public bool HasUnit => OccupantObject != null;
-if (!tile.HasUnit) return false;
-return tile.OccupantObject.TryGetComponent(out hero);
-```
-
-이전에는 레이가 유닛 충돌체에 먼저 닿아, 유닛에 가려진 뒤쪽 칸을 눌러도 유닛이 서 있는 칸으로만 판정되는 문제가 있었습니다. 판정 기준을 타일로 바꿔, 유닛 여부와 무관하게 레이가 지정한 타일에 그대로 도달하도록 해결했습니다.
-
----
-
-## 담당 영역 — 세이브 / 로드
-
-### 저장 처리 구조
-
-아래 클래스들이 저장 시점 · 상태 변환 · 파일 기록을 나눠 맡습니다.
-
-```mermaid
-flowchart LR
-    SM["SaveManager · LoadManager<br/>저장/로드 트리거"] <--> SC["SaveCapture · SaveRestore<br/>읽기/쓰기 전용"]
-    SC <--> SS["SaveSlot<br/>경로 · 세대 관리"]
-    SS <--> SIO["SaveIO<br/>파일 입출력"]
-    SIO <--> SCI["SaveCipher · SaveKey<br/>암호화 · 서명 · 키 보관"]
-```
-
-- 저장 트리거 = ① `ChangeToDay`/`ChangeToNight`(하루 2번) + ② `SaveChangeTracker`(낮 동안 자동 감지). ①은 밤에도 작동하는 유일한 저장입니다. ②는 변경이 있으면 정해진 주기(30초)마다 저장하고, 없으면 건너뜁니다.
-- 상태 = `Capture`읽기 / `Restore`쓰기로 분리해, 저장값과 실제 상태가 어긋나는 현상을 막습니다.
-
-### 저장 파일 쓰기 3단계
-
-실패해도 기존 파일은 그대로인 3단 쓰기 구조입니다.
-
-```mermaid
-flowchart LR
-    Write["STEP 1 · SaveIO<br/>TryWriteTemp()<br/>.tmp 파일에 먼저 씀"] --> Verify["STEP 2 · SaveCheck (핵심)<br/>IsValidSave()<br/>다시 읽어서 검증"]
-    Verify --> Promote["STEP 3 · SaveSlot<br/>PromoteToCurrent()<br/>검증 통과분만 승격"]
-```
-
-- 쓰기는 실패해도 무해한 구간입니다. 승격은 되돌릴 수 없는 구간입니다. 그 경계에 검증을 세워 깨진 파일이 정식 저장본으로 승격되는 것을 막습니다.
-
-### 로드 복원 핵심
-
-배치를 복원하려면, 그 영웅이 담긴 로스터가 먼저 있어야 합니다.
-
-```mermaid
-flowchart LR
-    Heroes["1. RestoreHeroes<br/>로스터부터 채운다"] --> Placements["2. RestorePlacements<br/>rosterId로 찾아서 맵에 세운다"]
-```
-
-배치 데이터엔 영웅 실체 없이 `rosterId` 하나뿐입니다.
-
-```csharp
-// SaveRestore.RestorePlacements
-if (!restoredEntries.TryGetValue(save.rosterId, out entry))
-    continue;
-```
-
-1. `rosterId`로 사전을 조회합니다.
-2. 못 찾으면 이번 순회를 건너뜁니다.
-3. 찾으면 `entry`에 담아 다음 로직으로 넘어갑니다.
-
-순서가 깨지면 조회 대상 로스터가 없어 찾기에 실패하고, 맵엔 없고 로스터엔 남는 유령 상태가 됩니다.
-
-### 저장 타이밍 설계
-
-게임 로직 코드와 세이브 절차 분리
-
-```mermaid
-flowchart LR
-    Logic["게임 로직<br/>자원 · 영웅 · 낮밤전환<br/>독립 동작"] <--> Tracker["SaveChangeTracker<br/>구독만 함 / SaveManager<br/>조건 충족 시 실행"]
-    Tracker <--> Cap["SaveCapture<br/>읽기만 / SaveIO<br/>파일 쓰기"]
-```
-
-- 구독 = 이미 있는 이벤트(`ProductUpdate` · `CitizenChanged` · `HeroRoster.Changed` · `LevelChanged` 등)를 구독합니다.
-- 저장 = 변경이 있으면 정해진 주기(30초)마다 한 번만 실행하고, 변경이 없으면 건너뜁니다. 행동마다 즉시 저장하면 디스크 쓰기가 과도해지므로, 신호는 표시만 해두고 실제 파일 쓰기는 주기적으로 몰아서 처리합니다.
+| 입력 | 동작 |
+| --- | --- |
+| 마우스 왼쪽 클릭 · 드래그 | 타일 선택 · 영웅 배치 |
+| 마우스 오른쪽 드래그 | 카메라 이동(팬) |
+| `W` `A` `S` `D` | 카메라 수평 이동 |
+| 마우스 휠 | 카메라 줌 |
